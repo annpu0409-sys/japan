@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本 47 都道府縣抽籤</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2b4f81; /* 深藍色 (日本傳統色：紺色) */
+            --accent-color: #d9534f;  /* 紅色 (用於強調) */
+            --bg-gradient-start: #f3f4f8;
+            --bg-gradient-end: #e1e5ee;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            /* 使用柔和的漸層背景 */
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: #333;
+            padding: 20px;
+        }
+
+        /* 裝飾背景圖案 (選用：簡化的日式波浪) */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: radial-gradient(circle at 20% 80%, rgba(43, 79, 129, 0.05) 20%, transparent 20%), 
+                              radial-gradient(circle at 80% 20%, rgba(217, 83, 79, 0.05) 20%, transparent 20%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            text-align: center;
+            background: var(--card-bg);
+            padding: 2.5rem 2rem;
+            border-radius: 16px;
+            /* 更豐富的陰影層次 */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 360px; /* 稍微加寬 */
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 頂部裝飾線條 */
+        .container::top {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+
+        .header-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin: 0 0 0.5rem 0;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        /* 結果顯示區塊優化 */
+        .result-box {
+            background-color: #f8f9fa;
+            border: 2px dashed #dde2e6;
+            border-radius: 12px;
+            padding: 1.5rem 1rem;
+            margin: 2rem 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 4rem;
+            transition: all 0.3s ease;
+        }
+
+        #result {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #888; /* 初始顏色較淡 */
+            margin: 0;
+            letter-spacing: 1px;
+        }
+
+        /* 中獎時的動畫與樣式 */
+        .result-box.active {
+            border-color: var(--accent-color);
+            background-color: #fff5f5;
+        }
+        .result-box.active #result {
+            color: var(--accent-color);
+            animation: pop-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        button {
+            background: linear-gradient(to right, var(--primary-color), #3a6ba8);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px; /* 圓角按鈕 */
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
+            box-shadow: 0 4px 15px rgba(43, 79, 129, 0.3);
+            width: 80%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(43, 79, 129, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        footer {
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        /* 彈出動畫關鍵影格 */
+        @keyframes pop-in {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-icon">🗻</div>
+    <h2>日本地區抽選</h2>
+    <p class="subtitle">探索 47 都道府縣的下一站旅程</p>
+    
+    <div class="result-box" id="resultBox">
+        <div id="result">準備抽選</div>
+    </div>
+    
+    <button id="drawBtn" onclick="drawRegion()">開始隨機抽取</button>
+    
+    <footer>©Japan Travel Tool</footer>
+</div>
+
+<script>
+    const regions = [
+        "北海道", "青森縣", "岩手縣", "宮城縣", "秋田縣", "山形縣", "福島縣", "茨城縣", "栃木縣", "群馬縣", 
+        "埼玉縣", "千葉縣", "東京都", "神奈川縣", "新潟縣", "富山縣", "石川縣", "福井縣", "山梨縣", "長野縣", 
+        "岐阜縣", "靜岡縣", "愛知縣", "三重縣", "滋賀縣", "京都府", "大阪府", "兵庫縣", "奈良縣", "和歌山縣",
+        "鳥取縣", "島根縣", "岡山縣", "廣島縣", "山口縣", "德島縣", "香川縣", "愛媛縣", "高知縣", "福岡縣",
+        "佐賀縣", "長崎縣", "熊本縣", "大分縣", "宮崎縣", "鹿兒島縣", "沖繩縣"
+    ];
+
+    const resultElement = document.getElementById('result');
+    const resultBox = document.getElementById('resultBox');
+    const drawBtn = document.getElementById('drawBtn');
+
+    function drawRegion() {
+        let count = 0;
+        // 1. 抽籤開始時，鎖定按鈕避免重複點擊
+        drawBtn.disabled = true;
+        drawBtn.innerText = "抽選中...";
+        // 2. 移除之前的選中狀態
+        resultBox.classList.remove('active');
+        resultElement.style.color = "#888";
+
+        const interval = setInterval(() => {
+            resultElement.innerText = regions[Math.floor(Math.random() * regions.length)];
+            count++;
+            // 增加滾動次數到 20 次，讓動畫跑久一點點
+            if (count > 20) {
+                clearInterval(interval);
+                const finalResult = regions[Math.floor(Math.random() * regions.length)];
+                resultElement.innerText = finalResult;
+                
+                // 3. 抽籤結束，加入強調效果的 class
+                resultBox.classList.add('active');
+                
+                // 4. 恢復按鈕狀態
+                drawBtn.disabled = false;
+                drawBtn.innerText = "再次抽取";
+            }
+        // 稍微加快滾動速度 (40ms)
+        }, 40);
+    }
+</script>
+
+</body>
+</html>
